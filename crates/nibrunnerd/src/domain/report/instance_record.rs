@@ -50,6 +50,8 @@ pub struct InstanceRecord {
     pub on_request: bool,
     #[serde(default)]
     pub start_attempts: AttemptWindow,
+    #[serde(default)]
+    pub kvm_entry_retries: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_start_failure: Option<StateMessage>,
     /// Restarts of the tenant by the supervisor inside its guest, since the host last booted the
@@ -93,11 +95,14 @@ pub struct RecordFields {
     pub on_request: bool,
 }
 
+pub(crate) const MAX_KVM_ENTRY_RETRIES: u8 = 3;
+
 impl InstanceRecord {
     pub fn has_same_start(&self, observed: &Self) -> bool {
         self.deployment_id == observed.deployment_id
             && self.started_at == observed.started_at
             && self.start_attempts == observed.start_attempts
+            && self.kvm_entry_retries == observed.kvm_entry_retries
     }
     pub fn new(fields: RecordFields, state: InstanceState, health: HealthTracker) -> Self {
         Self {
@@ -119,6 +124,7 @@ impl InstanceRecord {
             desired_running: fields.desired_running,
             on_request: fields.on_request,
             start_attempts: NO_START_ATTEMPTS,
+            kvm_entry_retries: 0,
             last_start_failure: None,
             restart_count: 0,
             last_restart: None,
@@ -133,6 +139,7 @@ impl InstanceRecord {
     pub fn adopt(&mut self, fields: RecordFields) {
         if self.deployment_id != fields.deployment_id {
             self.last_start_failure = None;
+            self.kvm_entry_retries = 0;
         }
         self.deployment_id = fields.deployment_id;
         self.volume_id = fields.volume_id;
@@ -148,6 +155,14 @@ impl InstanceRecord {
         self.restart_policy = fields.restart_policy;
         self.desired_running = fields.desired_running;
         self.on_request = fields.on_request;
+    }
+
+    pub(crate) fn exhausted_kvm_retries(&self) -> bool {
+        self.state == InstanceState::Failed && self.kvm_entry_retries >= MAX_KVM_ENTRY_RETRIES
+    }
+
+    pub(crate) fn pending_kvm_retry(&self) -> bool {
+        self.state == InstanceState::Pending && self.kvm_entry_retries > 0
     }
 
     pub fn is_idle(&self) -> bool {
