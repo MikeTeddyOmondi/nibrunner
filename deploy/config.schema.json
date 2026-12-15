@@ -368,7 +368,7 @@
       "type": "object",
       "properties": {
         "denied_ports": {
-          "description": "Decimal port strings (1–65535), inclusive ascending ranges, or a sole `*` for all UDP.\nOmit the list or use an empty array for no additional UDP restrictions.\nDenying all UDP (or ports 53 and 443) can interrupt guest DNS and QUIC/HTTP/3, respectively.",
+          "description": "Decimal port strings (1–65535), inclusive ascending ranges, or a sole `*` for all UDP.\nOmit the list or use an empty array for no additional UDP restrictions.\nThe host relays standard guest DNS separately. Denying UDP port 443 can interrupt QUIC/HTTP/3.",
           "type": "array",
           "if": {
             "contains": {

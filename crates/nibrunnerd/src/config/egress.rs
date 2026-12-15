@@ -98,7 +98,7 @@ port_file!(
     "network.egress.udp",
     "Decimal port strings (1–65535), inclusive ascending ranges, or a sole `*` for all UDP.",
     "Omit the list or use an empty array for no additional UDP restrictions.",
-    "Denying all UDP (or ports 53 and 443) can interrupt guest DNS and QUIC/HTTP/3, respectively."
+    "The host relays standard guest DNS separately. Denying UDP port 443 can interrupt QUIC/HTTP/3."
 );
 
 impl NetworkFile {

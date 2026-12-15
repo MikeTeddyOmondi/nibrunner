@@ -10,6 +10,9 @@ use nibrunnerd::test_support::machine::{RunningHost, Tenant};
 use protocol::InstanceState;
 use std::os::unix::fs::MetadataExt;
 
+#[path = "dns.rs"]
+mod dns;
+
 /// The tenant gives up after two seconds, so anything under this came back because a rule said
 /// no rather than because nothing was there.
 const REJECTED_WITHIN_MS: u128 = 1_500;
